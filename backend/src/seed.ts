@@ -21,8 +21,8 @@ const events = new EventRepository(db);
 
 const inDays = (days: number, hour = 19) => {
   const d = new Date();
-  d.setUTCDate(d.getUTCDate() + days);
-  d.setUTCHours(hour, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  d.setHours(hour, 0, 0, 0); // local time, so events show at sensible hours
   return d.toISOString();
 };
 

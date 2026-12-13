@@ -81,16 +81,16 @@ export function EventCard({ event, onBook, admin, now = new Date() }: Props) {
         </div>
 
         {admin && (
-          <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-            <Button variant="ghost" className="px-2 py-1 text-xs" aria-label={`Edit ${event.name}`} onClick={() => admin.onEdit(event)}>
+          <div className="grid grid-cols-3 gap-1 border-t border-slate-100 pt-3">
+            <Button variant="ghost" className="px-1 py-1 text-xs" aria-label={`Edit ${event.name}`} onClick={() => admin.onEdit(event)}>
               ✏️ Edit
             </Button>
-            <Button variant="ghost" className="px-2 py-1 text-xs" aria-label={`Add seats to ${event.name}`} onClick={() => admin.onAddSeats(event)}>
+            <Button variant="ghost" className="px-1 py-1 text-xs" aria-label={`Add seats to ${event.name}`} onClick={() => admin.onAddSeats(event)}>
               ➕ Seats
             </Button>
             <Button
               variant="ghost"
-              className="px-2 py-1 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+              className="px-1 py-1 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700"
               aria-label={`Delete ${event.name}`}
               onClick={() => admin.onDelete(event)}
             >
