@@ -69,41 +69,28 @@ export class EventRepository {
   search(criteria: EventSearchCriteria, now: string): Event[] {
     const where: string[] = [];
     const params: Record<string, string | number> = {};
-    const like = (column: string, key: string, value: string) => {
-      where.push(`${column} LIKE @${key} ESCAPE '\\'`);
-      params[key] = likePattern(value);
+    /** Adds "(col1 LIKE @key OR col2 LIKE @key ...)" matching `text` literally. */
+    const matchText = (key: string, columns: string[], text: string | undefined) => {
+      if (!text) return;
+      where.push(`(${columns.map((c) => `${c} LIKE @${key} ESCAPE '\\'`).join(" OR ")})`);
+      params[key] = likePattern(text);
+    };
+    /** Adds "column <op> @key" when `value` is present. */
+    const compare = (key: string, column: string, op: string, value: string | number | undefined) => {
+      if (value === undefined) return;
+      where.push(`${column} ${op} @${key}`);
+      params[key] = value;
     };
 
-    if (!criteria.includePast) {
-      where.push("starts_at > @now");
-      params.now = now;
-    }
-    if (criteria.q) {
-      where.push("(name LIKE @q ESCAPE '\\' OR venue LIKE @q ESCAPE '\\' OR code LIKE @q ESCAPE '\\')");
-      params.q = likePattern(criteria.q);
-    }
-    if (criteria.name) like("name", "name", criteria.name);
-    if (criteria.venue) like("venue", "venue", criteria.venue);
-    if (criteria.category) {
-      where.push("category = @category");
-      params.category = criteria.category;
-    }
-    if (criteria.from) {
-      where.push("starts_at >= @from");
-      params.from = criteria.from;
-    }
-    if (criteria.to) {
-      where.push("starts_at <= @to");
-      params.to = criteria.to;
-    }
-    if (criteria.minPrice !== undefined) {
-      where.push("price_cents >= @minPrice");
-      params.minPrice = toCents(criteria.minPrice);
-    }
-    if (criteria.maxPrice !== undefined) {
-      where.push("price_cents <= @maxPrice");
-      params.maxPrice = toCents(criteria.maxPrice);
-    }
+    if (!criteria.includePast) compare("now", "starts_at", ">", now);
+    matchText("q", ["name", "venue", "code"], criteria.q);
+    matchText("name", ["name"], criteria.name);
+    matchText("venue", ["venue"], criteria.venue);
+    compare("category", "category", "=", criteria.category);
+    compare("from", "starts_at", ">=", criteria.from);
+    compare("to", "starts_at", "<=", criteria.to);
+    compare("minPrice", "price_cents", ">=", criteria.minPrice === undefined ? undefined : toCents(criteria.minPrice));
+    compare("maxPrice", "price_cents", "<=", criteria.maxPrice === undefined ? undefined : toCents(criteria.maxPrice));
 
     const sql = `SELECT * FROM events ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY starts_at, id`;
     return (this.db.prepare(sql).all(params) as EventRow[]).map(toEvent);
