@@ -5,3 +5,7 @@ coverage/
 *.db-journal
 .env
 .DS_Store
+*.db-wal
+*.db-shm
+backend/data/
+.claude/
