@@ -219,7 +219,7 @@ Design choices worth calling out:
 
 ## My AI Usage
 
-> ✍️ *Draft: edit this section into your own words before submitting. You will be asked about it in the interview.*
+> I used Claude Code (Claude Opus 5.5) as my main AI assistant throughout this project. I gave it the assessment brief and worked with it step by step: it proposed the stack and architecture, wrote failing tests first, then the code to pass them, which is why the commit history shows a red → green → refactor pattern. I reviewed each step, ran the app myself, and asked for changes such as switching the UI to a single-colour theme. AI made me much faster at boilerplate, test cases and styling, but it didn't replace checking its work: the tests caught two bugs in its own code, a stale seat count in an error message and a test-setup mistake. My takeaway is that AI works best when strict tests keep it honest and I stay responsible for understanding and verifying every change.
 
 ### Tools used
 - **Claude Code** (Anthropic, model Claude Opus 5.5) in the Claude desktop app. This was the only AI tool used on this project.
