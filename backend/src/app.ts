@@ -6,7 +6,11 @@ import type { Clock } from "./services/clock.js";
 import { UserRepository } from "./repositories/userRepository.js";
 import { TokenService } from "./services/tokenService.js";
 import { AuthService } from "./services/authService.js";
+import { EventRepository } from "./repositories/eventRepository.js";
+import { EventService } from "./services/eventService.js";
 import { authRoutes } from "./http/routes/authRoutes.js";
+import { eventRoutes } from "./http/routes/eventRoutes.js";
+import { authenticate } from "./http/middleware/auth.js";
 import { errorHandler, notFoundHandler } from "./http/middleware/errorHandler.js";
 
 export interface AppDependencies {
@@ -25,6 +29,8 @@ export function createApp(deps: AppDependencies): Express {
   const users = new UserRepository(deps.db);
   const tokens = new TokenService(deps.jwtSecret, deps.jwtExpiresIn);
   const auth = new AuthService(users, tokens, deps.clock);
+  const events = new EventService(new EventRepository(deps.db), deps.clock);
+  const requireAuth = authenticate(tokens);
 
   const app = express();
   app.use(cors({ origin: deps.corsOrigin ?? true }));
@@ -34,6 +40,7 @@ export function createApp(deps: AppDependencies): Express {
     res.json({ status: "ok" });
   });
   app.use("/api/auth", authRoutes(auth));
+  app.use("/api/events", requireAuth, eventRoutes(events));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
