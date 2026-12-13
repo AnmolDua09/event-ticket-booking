@@ -1,0 +1,56 @@
+import request from "supertest";
+import type { Express } from "express";
+import { createApp } from "../src/app.js";
+import { openDatabase } from "../src/db/database.js";
+import { FixedClock } from "../src/services/clock.js";
+import { ensureAdminUser } from "../src/services/adminSeeder.js";
+
+/** The moment "now" for every test unless a test moves the clock. */
+export const NOW = new Date("2026-06-01T10:00:00.000Z");
+
+export const ADMIN = { email: "admin@test.com", password: "AdminPass123" };
+
+export interface TestContext {
+  app: Express;
+  clock: FixedClock;
+}
+
+/**
+ * Builds a fully wired application backed by a fresh SQLite database.
+ * Each test gets its own isolated database, so tests never leak state.
+ */
+export function buildTestApp(now: Date = NOW): TestContext {
+  const db = openDatabase(":memory:");
+  const clock = new FixedClock(now);
+  ensureAdminUser(db, { name: "Admin", ...ADMIN });
+  const app = createApp({ db, clock, jwtSecret: "test-secret", jwtExpiresIn: "1h" });
+  return { app, clock };
+}
+
+let userCounter = 0;
+
+/** Registers a brand-new regular user and returns its bearer token. */
+export async function registerUser(
+  app: Express,
+  overrides: Partial<{ name: string; email: string; password: string }> = {},
+): Promise<{ token: string; user: { id: number; email: string } }> {
+  userCounter += 1;
+  const body = {
+    name: `User ${userCounter}`,
+    email: `user${userCounter}@test.com`,
+    password: "Password123",
+    ...overrides,
+  };
+  const res = await request(app).post("/api/auth/register").send(body);
+  if (res.status !== 201) throw new Error(`register failed: ${res.status} ${JSON.stringify(res.body)}`);
+  return res.body;
+}
+
+/** Logs in as the seeded admin and returns its bearer token. */
+export async function adminToken(app: Express): Promise<string> {
+  const res = await request(app).post("/api/auth/login").send(ADMIN);
+  if (res.status !== 200) throw new Error(`admin login failed: ${res.status}`);
+  return res.body.token;
+}
+
+export const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
