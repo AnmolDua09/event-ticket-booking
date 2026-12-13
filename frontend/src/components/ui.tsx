@@ -4,9 +4,9 @@ type Variant = "primary" | "secondary" | "danger" | "ghost";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-indigo-600 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-indigo-600 disabled:bg-slate-300 disabled:text-slate-500",
+    "bg-brand-600 text-white shadow-sm hover:bg-brand-500 focus-visible:outline-brand-600 disabled:bg-slate-300 disabled:text-slate-500",
   secondary: "bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 disabled:opacity-50",
-  danger: "bg-rose-600 text-white hover:bg-rose-500 focus-visible:outline-rose-600 disabled:opacity-50",
+  danger: "bg-white text-brand-700 ring-1 ring-inset ring-brand-300 hover:bg-brand-50 focus-visible:outline-brand-600 disabled:opacity-50",
   ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50",
 };
 
@@ -26,7 +26,7 @@ export function Button({
 }
 
 export const inputClass =
-  "block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600";
+  "block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-brand-600";
 
 /** A label + control pair; `children` receives the generated id. */
 export function Field({ label, children, hint }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
@@ -54,7 +54,7 @@ export function ErrorAlert({ message }: { message: string | null }) {
 export function Spinner({ label = "Loading" }: { label?: string }) {
   return (
     <div role="status" className="flex items-center justify-center gap-3 py-16 text-slate-500">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600" />
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
       {label}…
     </div>
   );

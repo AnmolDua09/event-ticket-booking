@@ -32,13 +32,20 @@ export function toLocalInput(iso: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-/** Visual identity for each category. */
-export const CATEGORY_STYLES: Record<EventCategory, { gradient: string; badge: string; icon: string }> = {
-  concert: { gradient: "from-fuchsia-500 to-purple-600", badge: "bg-fuchsia-100 text-fuchsia-700", icon: "🎸" },
-  conference: { gradient: "from-sky-500 to-indigo-600", badge: "bg-sky-100 text-sky-700", icon: "🎤" },
-  sports: { gradient: "from-emerald-500 to-teal-600", badge: "bg-emerald-100 text-emerald-700", icon: "🏟️" },
-  theatre: { gradient: "from-rose-500 to-red-600", badge: "bg-rose-100 text-rose-700", icon: "🎭" },
-  comedy: { gradient: "from-amber-400 to-orange-500", badge: "bg-amber-100 text-amber-800", icon: "😂" },
-  festival: { gradient: "from-pink-500 to-orange-400", badge: "bg-pink-100 text-pink-700", icon: "🎪" },
-  other: { gradient: "from-slate-500 to-slate-700", badge: "bg-slate-200 text-slate-700", icon: "✨" },
+/** Shared look for every category (single-colour theme); only the icon differs. */
+const CARD_GRADIENT = "from-brand-500 to-brand-700";
+const CATEGORY_BADGE = "bg-brand-50 text-brand-700";
+
+const ICONS: Record<EventCategory, string> = {
+  concert: "🎸",
+  conference: "🎤",
+  sports: "🏟️",
+  theatre: "🎭",
+  comedy: "😂",
+  festival: "🎪",
+  other: "✨",
 };
+
+export const CATEGORY_STYLES = Object.fromEntries(
+  Object.entries(ICONS).map(([category, icon]) => [category, { gradient: CARD_GRADIENT, badge: CATEGORY_BADGE, icon }]),
+) as Record<EventCategory, { gradient: string; badge: string; icon: string }>;

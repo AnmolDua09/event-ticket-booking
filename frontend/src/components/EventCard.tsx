@@ -21,7 +21,7 @@ function SeatsBadge({ seats }: { seats: number }) {
   const low = seats <= 10;
   return (
     <span
-      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${low ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-700"}`}
+      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${low ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-700"}`}
     >
       {seats} {seats === 1 ? "seat" : "seats"} left
     </span>
@@ -90,7 +90,7 @@ export function EventCard({ event, onBook, admin, now = new Date() }: Props) {
             </Button>
             <Button
               variant="ghost"
-              className="px-1 py-1 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+              className="px-1 py-1 text-xs text-slate-500 hover:bg-brand-50 hover:text-brand-700"
               aria-label={`Delete ${event.name}`}
               onClick={() => admin.onDelete(event)}
             >

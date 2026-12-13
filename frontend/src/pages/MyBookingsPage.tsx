@@ -9,7 +9,7 @@ function StatusBadge({ booking }: { booking: Booking }) {
   if (booking.status === "cancelled") {
     return <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-600">Cancelled</span>;
   }
-  return <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Confirmed</span>;
+  return <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">Confirmed</span>;
 }
 
 function BookingTicket({ booking, onCancel }: { booking: Booking; onCancel: (b: Booking) => void }) {
@@ -102,7 +102,7 @@ export function MyBookingsPage() {
             🎟️
           </p>
           <p className="mt-2 font-semibold text-slate-700">No bookings yet</p>
-          <Link to="/" className="text-sm font-semibold text-indigo-600 hover:text-indigo-500">
+          <Link to="/" className="text-sm font-semibold text-brand-600 hover:text-brand-500">
             Browse upcoming events →
           </Link>
         </div>

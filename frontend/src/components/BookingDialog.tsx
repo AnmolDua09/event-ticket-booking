@@ -61,7 +61,7 @@ export function BookingDialog({ event, onConfirm, onClose }: Props) {
               step={1}
               value={raw}
               onChange={(e) => setRaw(e.target.value)}
-              className="w-20 rounded-lg border-0 py-2 text-center text-lg font-bold ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-indigo-600"
+              className="w-20 rounded-lg border-0 py-2 text-center text-lg font-bold ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-brand-600"
             />
             <Button variant="secondary" aria-label="Increase tickets" disabled={valid && tickets >= max} onClick={() => step(1)}>
               +

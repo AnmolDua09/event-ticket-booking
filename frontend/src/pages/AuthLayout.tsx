@@ -4,15 +4,15 @@ import type { ReactNode } from "react";
 export function AuthLayout({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
     <div className="grid min-h-[calc(100vh-56px)] lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-600 p-12 text-white lg:flex lg:flex-col lg:justify-end">
-        <div aria-hidden className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-fuchsia-400/30 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-indigo-400/30 blur-3xl" />
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand-600 to-brand-800 p-12 text-white lg:flex lg:flex-col lg:justify-end">
+        <div aria-hidden className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-brand-400/30 blur-3xl" />
+        <div aria-hidden className="absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-brand-300/20 blur-3xl" />
         <p className="relative text-5xl font-black leading-tight">
           Concerts, conferences,
           <br />
           matches & more.
         </p>
-        <p className="relative mt-4 max-w-md text-lg text-indigo-100">
+        <p className="relative mt-4 max-w-md text-lg text-brand-100">
           Discover what's on, grab your seats in seconds and manage every booking in one place.
         </p>
       </div>
