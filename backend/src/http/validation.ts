@@ -62,3 +62,39 @@ export const updateEventSchema = z
   .object(eventFields)
   .partial()
   .refine((obj) => Object.keys(obj).length > 0, "provide at least one field to update");
+
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Accepts `YYYY-MM-DD` or a full ISO date-time; plain dates snap to the start or end of that UTC day. */
+const searchDate = (edge: "start" | "end") =>
+  z
+    .string()
+    .refine((s) => (DATE_ONLY.test(s) || /T/.test(s)) && !Number.isNaN(Date.parse(s)), "must be a date (YYYY-MM-DD) or ISO date-time")
+    .transform((s) =>
+      DATE_ONLY.test(s)
+        ? `${s}T${edge === "start" ? "00:00:00.000" : "23:59:59.999"}Z`
+        : new Date(s).toISOString(),
+    );
+
+const optionalText = z.string().trim().optional().transform((s) => s || undefined);
+
+export const searchEventsSchema = z
+  .object({
+    q: optionalText,
+    name: optionalText,
+    venue: optionalText,
+    category: eventFields.category.optional(),
+    from: searchDate("start").optional(),
+    to: searchDate("end").optional(),
+    minPrice: z.coerce.number({ invalid_type_error: "must be a number" }).min(0).optional(),
+    maxPrice: z.coerce.number({ invalid_type_error: "must be a number" }).min(0).optional(),
+    includePast: z.enum(["true", "false"]).optional().transform((v) => v === "true"),
+  })
+  .refine((c) => c.minPrice === undefined || c.maxPrice === undefined || c.minPrice <= c.maxPrice, {
+    message: "minPrice must not be greater than maxPrice",
+    path: ["minPrice"],
+  })
+  .refine((c) => !c.from || !c.to || c.from <= c.to, {
+    message: "from must not be after to",
+    path: ["from"],
+  });

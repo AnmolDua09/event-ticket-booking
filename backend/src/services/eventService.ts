@@ -1,5 +1,5 @@
 import type { EventRepository } from "../repositories/eventRepository.js";
-import type { Event, EventInput } from "../domain/types.js";
+import type { Event, EventInput, EventSearchCriteria } from "../domain/types.js";
 import type { Clock } from "./clock.js";
 import { ConflictError, NotFoundError, ValidationError } from "../domain/errors.js";
 
@@ -12,6 +12,10 @@ export class EventService {
 
   listUpcoming(): Event[] {
     return this.events.findUpcoming(this.clock.now().toISOString());
+  }
+
+  search(criteria: EventSearchCriteria): Event[] {
+    return this.events.search(criteria, this.clock.now().toISOString());
   }
 
   get(id: number): Event {

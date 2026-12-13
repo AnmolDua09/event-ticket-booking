@@ -1,7 +1,7 @@
 import { Router } from "express";
 import type { EventService } from "../../services/eventService.js";
 import { requireRole } from "../middleware/auth.js";
-import { createEventSchema, idParam, parse, updateEventSchema } from "../validation.js";
+import { createEventSchema, idParam, parse, searchEventsSchema, updateEventSchema } from "../validation.js";
 
 /** Event catalogue routes. Mounted behind `authenticate`. */
 export function eventRoutes(events: EventService): Router {
@@ -10,6 +10,11 @@ export function eventRoutes(events: EventService): Router {
 
   router.get("/", (_req, res) => {
     res.json(events.listUpcoming());
+  });
+
+  // Declared before "/:id" so "search" is not mistaken for an id.
+  router.get("/search", (req, res) => {
+    res.json(events.search(parse(searchEventsSchema, req.query)));
   });
 
   router.get("/:id", (req, res) => {

@@ -38,3 +38,16 @@ export interface Event {
 }
 
 export type EventInput = Omit<Event, "id">;
+
+/** Criteria for event search. Every field is optional and they combine with AND. */
+export interface EventSearchCriteria {
+  q?: string;
+  name?: string;
+  venue?: string;
+  category?: EventCategory;
+  from?: string;
+  to?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  includePast?: boolean;
+}
