@@ -1,0 +1,43 @@
+import Database from "better-sqlite3";
+import fs from "node:fs";
+import path from "node:path";
+
+export type DB = Database.Database;
+
+/**
+ * Ordered list of schema migrations. Each runs once; the applied version
+ * is tracked with SQLite's built-in `user_version` pragma.
+ */
+const migrations: string[] = [
+  `CREATE TABLE users (
+     id            INTEGER PRIMARY KEY AUTOINCREMENT,
+     name          TEXT    NOT NULL,
+     email         TEXT    NOT NULL UNIQUE,
+     password_hash TEXT    NOT NULL,
+     role          TEXT    NOT NULL CHECK (role IN ('user', 'admin')) DEFAULT 'user',
+     created_at    TEXT    NOT NULL
+   );`,
+];
+
+function migrate(db: DB): void {
+  const current = db.pragma("user_version", { simple: true }) as number;
+  for (let version = current; version < migrations.length; version++) {
+    db.transaction(() => {
+      db.exec(migrations[version]);
+      db.pragma(`user_version = ${version + 1}`);
+    })();
+  }
+}
+
+/**
+ * Opens (creating if needed) the SQLite database file and brings its
+ * schema up to date. Pass ":memory:" for isolated test databases.
+ */
+export function openDatabase(file: string): DB {
+  if (file !== ":memory:") fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
+  const db = new Database(file);
+  db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
+  migrate(db);
+  return db;
+}
