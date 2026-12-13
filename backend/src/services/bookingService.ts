@@ -25,7 +25,9 @@ export class BookingService {
       }
       if (event.seatsAvailable === 0) throw new ValidationError("This event is sold out");
       if (!this.events.reserveSeats(event.id, tickets)) {
-        throw new ValidationError(`Only ${event.seatsAvailable} seat(s) available for this event`);
+        // Re-read: another booking may have taken seats since we loaded the event.
+        const left = this.events.findById(event.id)?.seatsAvailable ?? 0;
+        throw new ValidationError(`Only ${left} seat(s) available for this event`);
       }
       const record = this.bookings.create({
         userId: user.id,
