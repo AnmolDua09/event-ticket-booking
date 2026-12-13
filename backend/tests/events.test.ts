@@ -178,6 +178,16 @@ describe("Events API", () => {
       expect(res.status).toBe(400);
     });
 
+    it("rejects moving an event into the past with 400", async () => {
+      const event = await createEvent(ctx.app, admin);
+      const res = await request(ctx.app)
+        .put(`/api/events/${event.id}`)
+        .set(bearer(admin))
+        .send({ startsAt: "2026-01-01T00:00:00.000Z" });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/startsAt: must be in the future/);
+    });
+
     it("rejects invalid values with 400", async () => {
       const event = await createEvent(ctx.app, admin);
       const res = await request(ctx.app).put(`/api/events/${event.id}`).set(bearer(admin)).send({ price: -5 });

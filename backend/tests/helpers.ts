@@ -4,6 +4,7 @@ import { createApp } from "../src/app.js";
 import { openDatabase } from "../src/db/database.js";
 import { FixedClock } from "../src/services/clock.js";
 import { ensureAdminUser } from "../src/services/adminSeeder.js";
+import type { DB } from "../src/db/database.js";
 
 /** The moment "now" for every test unless a test moves the clock. */
 export const NOW = new Date("2026-06-01T10:00:00.000Z");
@@ -13,6 +14,7 @@ export const ADMIN = { email: "admin@test.com", password: "AdminPass123" };
 export interface TestContext {
   app: Express;
   clock: FixedClock;
+  db: DB;
 }
 
 /**
@@ -24,7 +26,7 @@ export function buildTestApp(now: Date = NOW): TestContext {
   const clock = new FixedClock(now);
   ensureAdminUser(db, { name: "Admin", ...ADMIN });
   const app = createApp({ db, clock, jwtSecret: "test-secret", jwtExpiresIn: "1h" });
-  return { app, clock };
+  return { app, clock, db };
 }
 
 let userCounter = 0;
