@@ -24,7 +24,10 @@ const renderLogin = () =>
   );
 
 describe("LoginPage", () => {
-  beforeEach(() => vi.mocked(api.login).mockReset());
+  beforeEach(() => {
+    // Braces matter: a function returned from beforeEach is run as a teardown hook.
+    vi.mocked(api.login).mockReset();
+  });
 
   it("logs in and goes to the events page", async () => {
     vi.mocked(api.login).mockResolvedValue({
