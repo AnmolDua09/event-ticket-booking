@@ -54,3 +54,25 @@ export async function adminToken(app: Express): Promise<string> {
 }
 
 export const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+/** A valid event payload, one week after NOW. */
+export function eventPayload(overrides: Record<string, unknown> = {}) {
+  return {
+    code: "ROCK-2026",
+    name: "Rock Night",
+    description: "An evening of loud guitars.",
+    venue: "City Arena",
+    category: "concert",
+    startsAt: "2026-06-08T19:30:00.000Z",
+    price: 49.99,
+    seatsAvailable: 100,
+    ...overrides,
+  };
+}
+
+/** Creates an event as admin and returns the created resource. */
+export async function createEvent(app: Express, token: string, overrides: Record<string, unknown> = {}) {
+  const res = await request(app).post("/api/events").set(bearer(token)).send(eventPayload(overrides));
+  if (res.status !== 201) throw new Error(`create event failed: ${res.status} ${JSON.stringify(res.body)}`);
+  return res.body;
+}
