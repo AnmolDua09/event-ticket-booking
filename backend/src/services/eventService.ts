@@ -37,6 +37,12 @@ export class EventService {
     return this.events.update(id, { ...current, ...changes });
   }
 
+  addSeats(id: number, seats: number): Event {
+    this.get(id);
+    this.events.addSeats(id, seats);
+    return this.get(id);
+  }
+
   delete(id: number): void {
     this.get(id);
     this.events.delete(id);

@@ -29,6 +29,18 @@ const migrations: string[] = [
      seats_available INTEGER NOT NULL CHECK (seats_available >= 0)
    );
    CREATE INDEX idx_events_starts_at ON events (starts_at);`,
+  `CREATE TABLE bookings (
+     id                INTEGER PRIMARY KEY AUTOINCREMENT,
+     user_id           INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+     event_id          INTEGER NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+     tickets           INTEGER NOT NULL CHECK (tickets >= 1),
+     unit_price_cents  INTEGER NOT NULL CHECK (unit_price_cents >= 0),
+     total_price_cents INTEGER NOT NULL CHECK (total_price_cents >= 0),
+     status            TEXT    NOT NULL CHECK (status IN ('confirmed', 'cancelled')),
+     booked_at         TEXT    NOT NULL,
+     cancelled_at      TEXT
+   );
+   CREATE INDEX idx_bookings_user ON bookings (user_id, booked_at);`,
 ];
 
 function migrate(db: DB): void {

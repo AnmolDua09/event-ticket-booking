@@ -51,3 +51,27 @@ export interface EventSearchCriteria {
   maxPrice?: number;
   includePast?: boolean;
 }
+
+export type BookingStatus = "confirmed" | "cancelled";
+
+/** A booking as stored, with a summary of the event it belongs to. */
+export interface BookingRecord {
+  id: number;
+  userId: number;
+  eventId: number;
+  tickets: number;
+  /** Ticket price at the moment of booking. */
+  unitPrice: number;
+  /** unitPrice x tickets, fixed at booking time. */
+  totalPrice: number;
+  status: BookingStatus;
+  bookedAt: string;
+  cancelledAt: string | null;
+  event: Pick<Event, "id" | "code" | "name" | "venue" | "category" | "startsAt">;
+}
+
+/** A booking as returned by the API: the record plus derived state. */
+export interface Booking extends BookingRecord {
+  /** True while the booking is confirmed and its event has not started. */
+  cancellable: boolean;
+}

@@ -98,3 +98,12 @@ export const searchEventsSchema = z
     message: "from must not be after to",
     path: ["from"],
   });
+
+const positiveWholeNumber = z
+  .number({ required_error: "is required", invalid_type_error: "must be a number" })
+  .int("must be a whole number")
+  .min(1, "must be at least 1");
+
+export const bookTicketsSchema = z.object({ tickets: positiveWholeNumber });
+
+export const addSeatsSchema = z.object({ seats: positiveWholeNumber });

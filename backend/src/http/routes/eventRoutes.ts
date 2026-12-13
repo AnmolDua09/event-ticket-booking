@@ -1,10 +1,19 @@
 import { Router } from "express";
 import type { EventService } from "../../services/eventService.js";
-import { requireRole } from "../middleware/auth.js";
-import { createEventSchema, idParam, parse, searchEventsSchema, updateEventSchema } from "../validation.js";
+import type { BookingService } from "../../services/bookingService.js";
+import { currentUser, requireRole } from "../middleware/auth.js";
+import {
+  addSeatsSchema,
+  bookTicketsSchema,
+  createEventSchema,
+  idParam,
+  parse,
+  searchEventsSchema,
+  updateEventSchema,
+} from "../validation.js";
 
 /** Event catalogue routes. Mounted behind `authenticate`. */
-export function eventRoutes(events: EventService): Router {
+export function eventRoutes(events: EventService, bookings: BookingService): Router {
   const router = Router();
   const adminOnly = requireRole("admin");
 
@@ -32,6 +41,16 @@ export function eventRoutes(events: EventService): Router {
   router.delete("/:id", adminOnly, (req, res) => {
     events.delete(parse(idParam, req.params.id));
     res.status(204).end();
+  });
+
+  router.post("/:id/book", (req, res) => {
+    const { tickets } = parse(bookTicketsSchema, req.body);
+    res.status(201).json(bookings.book(currentUser(req), parse(idParam, req.params.id), tickets));
+  });
+
+  router.post("/:id/add-seats", adminOnly, (req, res) => {
+    const { seats } = parse(addSeatsSchema, req.body);
+    res.json(events.addSeats(parse(idParam, req.params.id), seats));
   });
 
   return router;

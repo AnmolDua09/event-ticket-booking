@@ -131,6 +131,23 @@ export class EventRepository {
     return this.findById(id)!;
   }
 
+  /**
+   * Atomically takes `count` seats if at least that many are left.
+   * Returns false (and changes nothing) when there are not enough seats,
+   * so concurrent bookings can never oversell an event.
+   */
+  reserveSeats(id: number, count: number): boolean {
+    const result = this.db
+      .prepare("UPDATE events SET seats_available = seats_available - ? WHERE id = ? AND seats_available >= ?")
+      .run(count, id, count);
+    return result.changes === 1;
+  }
+
+  /** Adds `count` seats back (cancellation) or on top (admin top-up). */
+  addSeats(id: number, count: number): void {
+    this.db.prepare("UPDATE events SET seats_available = seats_available + ? WHERE id = ?").run(count, id);
+  }
+
   delete(id: number): void {
     this.db.prepare("DELETE FROM events WHERE id = ?").run(id);
   }
